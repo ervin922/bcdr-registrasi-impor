@@ -1,0 +1,16 @@
+# Linux container scripts
+*.sh text eol=lf
+
+# Docker Compose configuration
+*.yaml text eol=lf
+*.yml text eol=lf
+
+# PostgreSQL and HAProxy configuration
+*.conf text eol=lf
+*.cfg text eol=lf
+
+# Database initialization scripts
+*.sql text eol=lf
+
+# Container build files
+Dockerfile text eol=lf
