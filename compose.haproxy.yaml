@@ -1,0 +1,21 @@
+# Internal HAProxy service for PostgreSQL.
+# No database credentials or published host ports.
+
+services:
+  haproxy:
+    image: haproxy:3.2-alpine
+    restart: "no"
+
+    networks:
+      - bcdr-net
+
+    volumes:
+      - type: bind
+        source: ./haproxy/haproxy.cfg
+        target: /usr/local/etc/haproxy/haproxy.cfg
+        read_only: true
+        bind:
+          create_host_path: false
+
+    security_opt:
+      - no-new-privileges:true
