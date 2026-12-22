@@ -1,0 +1,8 @@
+# Flask connection override for HAProxy.
+# Apply after the local Flask 5.2 configuration.
+# Existing logs, secrets and application settings are preserved.
+
+services:
+  flask:
+    environment:
+      DB_HOST: haproxy

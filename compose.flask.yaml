@@ -1,0 +1,31 @@
+# Flask service for the internal import registration PoC.
+# Runtime logs and credentials remain outside Git.
+# The host log directory and confirmation log must exist.
+
+services:
+  flask:
+    restart: "no"
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+
+    environment:
+      DB_HOST: haproxy
+      DB_PORT: "5432"
+
+    ports:
+      - "127.0.0.1:5000:5000"
+
+    secrets:
+      - app_password
+
+    volumes:
+      - type: bind
+        source: ../runtime/logs
+        target: /var/log/registrasi
+        read_only: false
+        bind:
+          create_host_path: false
+
+    networks:
+      - bcdr-net
