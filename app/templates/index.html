@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="id">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Registrasi dokumen impor</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f1f5f7;
+      color: #173246;
+      font: 15px/1.5 system-ui;
+    }
+    main {
+      max-width: 1120px;
+      margin: auto;
+      padding: 22px;
+    }
+    header {
+      background: #10354a;
+      color: white;
+    }
+    header div {
+      max-width: 1120px;
+      margin: auto;
+      padding: 25px 22px;
+    }
+    h1,
+    h2 {
+      margin: 4px 0 14px;
+      line-height: 1.2;
+    }
+    h1 {
+      font-size: 27px;
+    }
+    h2 {
+      font-size: 19px;
+    }
+    small {
+      color: #8be5da;
+      letter-spacing: 1.4px;
+      font-weight: 700;
+    }
+    section {
+      background: white;
+      border: 1px solid #d8e3e8;
+      border-radius: 13px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    input,
+    button {
+      font: inherit;
+      padding: 10px 12px;
+      border: 1px solid #b4c8d2;
+      border-radius: 7px;
+      background: white;
+      color: inherit;
+      min-width: 0;
+    }
+    input {
+      width: 100%;
+      margin: 5px 0;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover {
+      border-color: #008677;
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    .primary {
+      background: #006b61;
+      color: white;
+      border-color: #006b61;
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 13px 0;
+      align-items: center;
+    }
+    .bar input {
+      flex: 1 1 300px;
+    }
+    pre,
+    output {
+      display: block;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #edf6f5;
+      padding: 12px;
+      border-radius: 7px;
+    }
+    pre:empty {
+      display: none;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 14px;
+    }
+    td,
+    th {
+      text-align: left;
+      padding: 9px;
+      border-bottom: 1px solid #d8e3e8;
+    }
+    td button {
+      font: 13px monospace;
+    }
+    .scroll {
+      overflow: auto;
+    }
+    p {
+      margin: 8px 0;
+    }
+  </style>
+  <header>
+    <div>
+      <small>KELOMPOK 3 &nbsp; / &nbsp; SIMULASI BCDR</small>
+      <h1>Registrasi dokumen impor</h1>
+      Gunakan data sintetis. Simpan ID yang sama jika koneksi terputus.
+    </div>
+  </header>
+  <main>
+    <section>
+      <h2>Registrasi baru</h2>
+      <form id="reg">
+        <label>ID transaksi<input name="id_transaksi" readonly /></label>
+        <div class="grid">
+          <label>Nomor dokumen<input name="nomor_dokumen" maxlength="50" required /></label>
+          <label>Jenis dokumen<input name="jenis_dokumen" maxlength="50" required /></label>
+          <label>Referensi invoice<input name="referensi_invoice" maxlength="50" required /></label>
+          <label
+            >Referensi B/L atau AWB<input name="referensi_bl_awb" maxlength="50" required
+          /></label>
+          <label>Uraian barang<input name="uraian_barang" maxlength="255" required /></label>
+          <label
+            >Jumlah barang<input
+              name="jumlah_barang"
+              type="number"
+              min="1"
+              max="2147483647"
+              required
+          /></label>
+          <label>Satuan<input name="satuan" maxlength="20" required /></label>
+          <label
+            >Nilai pajak impor (Rp)<input
+              name="nilai_pajak_impor"
+              placeholder="120000.00"
+              inputmode="decimal"
+              required
+          /></label>
+        </div>
+        <div class="bar">
+          <button class="primary" id="send">Simpan registrasi</button
+          ><button type="button" id="fresh">Formulir baru</button>
+        </div>
+      </form>
+      <output id="message" role="status">Siap menerima data sintetis.</output>
+    </section>
+    <section>
+      <h2>Periksa transaksi</h2>
+      <div class="bar">
+        <input id="query" aria-label="Cari UUID" placeholder="Masukkan UUID transaksi" /><button
+          id="find"
+        >
+          Cari ID</button
+        ><button id="repair" disabled>Rekonsiliasi log</button>
+      </div>
+      <p>
+        Bandingkan isi database dengan catatan pengiriman sebelum rekonsiliasi. Transaksi hilang
+        tidak dibuat ulang.
+      </p>
+      <pre id="detail"></pre>
+    </section>
+    <section>
+      <h2>Daftar registrasi <span id="count"></span></h2>
+      <div class="bar">
+        <button id="refresh">Muat ulang</button
+        ><button id="compare">Simpan perbandingan di host</button
+        ><button id="export">Unduh log klien</button>
+      </div>
+      <pre id="report"></pre>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID transaksi</th>
+              <th>Dokumen</th>
+              <th>B/L atau AWB</th>
+              <th>Jumlah</th>
+              <th>Pajak (Rp)</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id),
+      form = el("reg"),
+      idField = form.elements.id_transaksi;
+    const prefix = "impor52.",
+      draft = prefix + "draft",
+      fields = () => Object.fromEntries(new FormData(form));
+    const msg = (t) => (el("message").textContent = t),
+      show = (id, data) => (el(id).textContent = JSON.stringify(data, null, 2));
+    const read = (k) => JSON.parse(localStorage.getItem(k) || "null");
+    function persist() {
+      localStorage.setItem(draft, JSON.stringify(fields()));
+    }
+    function setForm(data) {
+      form.reset();
+      for (const [k, v] of Object.entries(data)) form.elements[k].value = v;
+      el("query").value = idField.value;
+      persist();
+    }
+    // WIB tetap UTC+7. Waktu kirim dan respons terpisah dari waktu konfirmasi server.
+    function wib() {
+      return (
+        new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 23).replace("T", " ") + " WIB"
+      );
+    }
+    async function api(path, body) {
+      const r = await fetch("/api/" + path, {
+        signal: AbortSignal.timeout(15000),
+        ...(body
+          ? {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            }
+          : {}),
+      });
+      return { http: r.status, ...(await r.json()) };
+    }
+    let verified = null;
+    function clearCheck() {
+      verified = null;
+      el("repair").disabled = true;
+    }
+    async function lookup() {
+      clearCheck();
+      const id = el("query").value.trim();
+      try {
+        const r = await api("registrasi/" + encodeURIComponent(id));
+        if (el("query").value.trim() !== id) return;
+        show("detail", r);
+        if (r.database && !r.log.length && r.status === "PERLU_VERIFIKASI") {
+          const sent = read(prefix + "sent." + id);
+          if (sent) {
+            show("detail", { ...r, permintaan_awal: sent });
+            verified = sent;
+            el("repair").disabled = false;
+          }
+        }
+      } catch {
+        el("detail").textContent = "Belum dapat diperiksa. Tunda pengiriman ulang.";
+      }
+    }
+    async function list() {
+      el("rows").replaceChildren();
+      el("count").textContent = "· memuat";
+      try {
+        const r = await api("registrasi");
+        if (!r.data) throw Error();
+        el("count").textContent = "· " + r.jumlah;
+        for (const x of r.data) {
+          const tr = el("rows").insertRow(),
+            b = document.createElement("button");
+          b.textContent = x.id_transaksi;
+          b.onclick = () => {
+            el("query").value = x.id_transaksi;
+            lookup();
+          };
+          tr.insertCell().append(b);
+          for (const v of [
+            x.nomor_dokumen,
+            x.referensi_bl_awb,
+            x.jumlah_barang + " " + x.satuan,
+            x.nilai_pajak_impor,
+          ])
+            tr.insertCell().textContent = v;
+        }
+      } catch {
+        el("count").textContent = "· belum dapat dibaca";
+      }
+    }
+    // Simpan permintaan sebelum akses jaringan agar pemutusan respons tidak menghilangkan ID.
+    async function submitData(data, repair = false) {
+      const id = data.id_transaksi,
+        key = prefix + "sent." + id,
+        eventKey = prefix + "event." + crypto.randomUUID();
+      const event = { kirim: wib(), aksi: repair ? "rekonsiliasi" : "registrasi", data };
+      el("send").disabled = true;
+      el("fresh").disabled = true;
+      clearCheck();
+      el("query").value = id;
+      try {
+        const prev = read(key);
+        if (prev && Object.keys(prev).some((k) => prev[k] !== data[k])) {
+          msg("Isi berbeda dari permintaan awal. Periksa ID sebelumnya.");
+          return;
+        }
+        if (!repair) localStorage.setItem(key, JSON.stringify(data));
+        localStorage.setItem(eventKey, JSON.stringify(event));
+        const r = await api(repair ? "rekonsiliasi" : "registrasi", data);
+        event.respons = wib();
+        event.hasil = r;
+        localStorage.setItem(eventKey, JSON.stringify(event));
+        if (
+          (r.http === 400 ||
+            (r.http === 409 &&
+              ["DUPLIKAT_PERIKSA_ID", "REFERENSI_SUDAH_TERCATAT"].includes(r.status))) &&
+          !repair &&
+          !prev
+        )
+          localStorage.removeItem(key);
+        msg(
+          r.http +
+            " · " +
+            r.status +
+            " · " +
+            id +
+            (r.waktu_wib ? " · " + r.waktu_wib : "") +
+            (r.bukti_awal ? " · " + r.bukti_awal : ""),
+        );
+      } catch {
+        msg("Hasil belum pasti. Periksa ID dan log sebelum mencoba lagi. " + id);
+      } finally {
+        el("send").disabled = false;
+        el("fresh").disabled = false;
+        await Promise.all([lookup(), list()]);
+      }
+    }
+    // Untuk percobaan ulang, periksa kedua sumber sebelum mengirim ID yang sama.
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      form.elements.nilai_pajak_impor.value = form.elements.nilai_pajak_impor.value
+        .trim()
+        .replace(",", ".");
+      persist();
+      const data = fields(),
+        id = data.id_transaksi;
+      if (read(prefix + "sent." + id)) {
+        try {
+          const r = await api("registrasi/" + id);
+          show("detail", r);
+          if (r.status !== "TIDAK_DITEMUKAN" && r.status !== "UTUH") {
+            msg("Periksa status ID. Pengiriman ulang ditunda.");
+            el("query").value = id;
+            await lookup();
+            return;
+          }
+          if (
+            r.status === "TIDAK_DITEMUKAN" &&
+            !confirm(
+              "Sudah dipastikan transaksi awal tidak tersimpan dan tidak ada pengiriman yang masih berjalan? Kirim ulang ID yang sama?",
+            )
+          )
+            return;
+        } catch {
+          msg("Pemeriksaan gagal. Tunda pengiriman ulang.");
+          return;
+        }
+      }
+      await submitData(data);
+    };
+    form.oninput = persist;
+    window.addEventListener("storage", (e) => {
+      if (e.key === draft && e.newValue && JSON.parse(e.newValue).id_transaksi !== idField.value)
+        msg("Ada formulir lain yang aktif. Periksa ID sebelum mengirim.");
+    });
+    el("fresh").onclick = () => {
+      if (
+        confirm(
+          "Buat transaksi berbeda? Jika hasil sebelumnya belum pasti, batalkan dan periksa ID lama.",
+        )
+      ) {
+        clearCheck();
+        el("detail").textContent = "";
+        setForm({ id_transaksi: crypto.randomUUID() });
+        msg("ID baru siap.");
+      }
+    };
+    el("query").oninput = clearCheck;
+    el("find").onclick = lookup;
+    el("refresh").onclick = list;
+    el("repair").onclick = () => {
+      if (
+        verified &&
+        verified.id_transaksi === el("query").value.trim() &&
+        confirm(
+          "Isi sudah diperiksa dan sesuai? Simpan bukti awal lalu tambahkan satu log rekonsiliasi?",
+        )
+      )
+        submitData(verified, true);
+    };
+    el("compare").onclick = async () => {
+      try {
+        show("report", await api("perbandingan", {}));
+      } catch {
+        el("report").textContent = "Periksa folder log sebelum mengulang.";
+      }
+    };
+    el("export").onclick = () => {
+      const events = Object.keys(localStorage)
+        .filter((k) => k.startsWith(prefix + "event."))
+        .map(read)
+        .sort((a, b) => a.kirim.localeCompare(b.kirim));
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob(
+          events.map((e) => JSON.stringify(e) + "\n"),
+          { type: "application/x-ndjson" },
+        ),
+      );
+      link.download = "klien-" + Date.now() + ".jsonl";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+    };
+    try {
+      setForm(read(draft) || { id_transaksi: crypto.randomUUID() });
+      list();
+    } catch {
+      el("send").disabled = true;
+      msg("Gunakan localhost atau 127.0.0.1 dan izinkan penyimpanan lokal.");
+    }
+  </script>
+</html>
