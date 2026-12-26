@@ -17,6 +17,7 @@ services:
       - -ec
       - |
         set -Eeuo pipefail
+        test ! -e /var/lib/postgresql/.bcdr-volume
         set +x
         export LC_ALL=C
 

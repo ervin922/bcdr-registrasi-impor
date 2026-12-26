@@ -1,0 +1,99 @@
+name: bcdr-registrasi-impor
+
+services:
+  postgres-a:
+    image: postgres:18
+    restart: "no"
+    entrypoint: ["/bin/bash", "/opt/role-guard.sh"]
+    environment:
+      BCDR_NODE: a
+      BCDR_VOLUME: ${BCDR_A_VOLUME:-bcdr-registrasi-impor_pg_a_data}
+    secrets:
+      - postgres_password
+      - replication_password
+      - app_password
+    tmpfs:
+      - /run/bcdr:rw,noexec,nosuid,nodev,size=1m,mode=0755
+    volumes:
+      - ./postgres/role-guard.sh:/opt/role-guard.sh:ro
+      - ../runtime/roles:/run/roles:ro
+      - pg_a_data:/var/lib/postgresql
+      - type: bind
+        source: ./postgres/postgresql.conf
+        target: /etc/postgresql/postgresql.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./postgres/pg_hba.conf
+        target: /etc/postgresql/pg_hba.conf
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - bcdr-net
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "registrasi_impor"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  postgres-b:
+    image: postgres:18
+    profiles: [standby]
+    restart: "no"
+    entrypoint: ["/bin/bash", "/opt/role-guard.sh"]
+    environment:
+      BCDR_NODE: b
+      BCDR_VOLUME: ${BCDR_B_VOLUME:-bcdr-registrasi-impor_pg_b_data}
+    secrets:
+      - postgres_password
+      - replication_password
+    tmpfs:
+      - /run/bcdr:rw,noexec,nosuid,nodev,size=1m,mode=0755
+    volumes:
+      - ./postgres/role-guard.sh:/opt/role-guard.sh:ro
+      - ../runtime/roles:/run/roles:ro
+      - pg_b_data:/var/lib/postgresql
+      - type: bind
+        source: ./postgres/postgresql.conf
+        target: /etc/postgresql/postgresql.conf
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./postgres/pg_hba.conf
+        target: /etc/postgresql/pg_hba.conf
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - bcdr-net
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "registrasi_impor"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+
+volumes:
+  pg_a_data:
+    external: true
+    name: ${BCDR_A_VOLUME:-bcdr-registrasi-impor_pg_a_data}
+  pg_b_data:
+    external: true
+    name: ${BCDR_B_VOLUME:-bcdr-registrasi-impor_pg_b_data}
+
+networks:
+  bcdr-net:
+    driver: bridge
+
+secrets:
+  postgres_password:
+    file: ../secrets/postgres_password.txt
+  app_password:
+    file: ../secrets/app_password.txt
+  replication_password:
+    file: ../secrets/replication_password.txt

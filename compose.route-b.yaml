@@ -1,0 +1,9 @@
+services:
+  haproxy:
+    volumes:
+      - type: bind
+        source: ./haproxy/haproxy-b.cfg
+        target: /usr/local/etc/haproxy/haproxy.cfg
+        read_only: true
+        bind:
+          create_host_path: false
