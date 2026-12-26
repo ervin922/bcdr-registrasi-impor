@@ -1,0 +1,23 @@
+name: bcdr61lab
+services:
+  restore-lab:
+    image: postgres:18
+    network_mode: none
+    restart: "no"
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/lab_admin
+      POSTGRES_INITDB_ARGS: "--auth-local=scram-sha-256 --auth-host=scram-sha-256"
+    secrets: [lab_admin, lab_restore]
+    volumes:
+      - lab_data:/var/lib/postgresql
+      - ./lab/restore.sh:/opt/bcdr/restore.sh:ro
+    labels:
+      bcdr.purpose: restore-only
+volumes:
+  lab_data:
+    name: bcdr61lab_data
+secrets:
+  lab_admin:
+    file: ../secrets/lab_admin.txt
+  lab_restore:
+    file: ../secrets/lab_restore.txt
