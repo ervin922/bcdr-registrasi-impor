@@ -10,12 +10,17 @@ esac
 test ! -e "$PGDATA/postmaster.pid"
 test ! -e "$PGDATA/recovery.signal"
 grep -qx 18 "$PGDATA/PG_VERSION"
-cluster=$(gosu postgres pg_controldata "$PGDATA" | awk '/Database system identifier/ {print $NF}')
-[[ "$cluster" =~ ^[0-9]+$ ]]
-read -r primary a b expected timeline < /run/roles/current
+control=$(gosu postgres pg_controldata "$PGDATA")
+cluster=$(awk '/^Database system identifier:/ {print $NF}' <<< "$control")
+checkpoint=$(awk '/^Latest checkpoint.s TimeLineID:/ {print $NF}' <<< "$control")
+[[ "$cluster" =~ ^[1-9][0-9]*$ ]]
+[[ "$checkpoint" =~ ^[1-9][0-9]*$ ]]
+mapfile -t records < /run/roles/current
+test "${#records[@]}" -eq 1
+[[ "${records[0]}" =~ ^[ab]\ bcdr-registrasi-impor_pg_a_data(_[0-9a-f]{32})?\ bcdr-registrasi-impor_pg_b_data(_[0-9a-f]{32})?\ [1-9][0-9]*\ [1-9][0-9]*$ ]]
+read -r primary a b expected timeline <<< "${records[0]}"
 test "$cluster" = "$expected"
-[[ "$primary" = a || "$primary" = b ]]
-test "$a" != "$b"
+test "$checkpoint" = "$timeline"
 test "${!BCDR_NODE}" = "$BCDR_VOLUME"
 test "$(cat /var/lib/postgresql/.bcdr-volume)" = "$BCDR_VOLUME"
 args=(-D "$PGDATA" -c config_file=/etc/postgresql/postgresql.conf
