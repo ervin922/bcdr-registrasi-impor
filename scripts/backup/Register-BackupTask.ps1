@@ -5,7 +5,7 @@ Invoke-Job61 'register' {
     Write-Log61 'CMD=Register-ScheduledTask sesi empat jam tanpa overwrite'
     $script = Join-Path $PSScriptRoot 'Backup-Registrasi.ps1'
     $exe = Join-Path $PSHOME 'powershell.exe'
-    $arg = '-NoProfile -NonInteractive -File "' + $script + '" -Approved'
+    $arg = '-NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "' + $script + '" -Approved'
     $action = New-ScheduledTaskAction -Execute $exe -Argument $arg -WorkingDirectory $repo
     $first = (Get-Date).AddMinutes(2)
     $trigger = New-ScheduledTaskTrigger -Once -At $first -RepetitionInterval (New-TimeSpan -Minutes 15) -RepetitionDuration (New-TimeSpan -Hours 4)
