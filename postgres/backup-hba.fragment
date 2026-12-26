@@ -1,0 +1,2 @@
+# Sisipkan pada pg_hba.conf A dan B setelah review. Jangan mengganti file utuh.
+local registrasi_impor backup_user scram-sha-256
