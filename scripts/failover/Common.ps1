@@ -219,9 +219,10 @@ function Open-Route62($p,[switch]$Probe){
     Write-Role62 'Writes=OPEN'
 }
 function Assert-Promotion62([hashtable]$Facts){
-    Assert-Role62 ($Facts.Direction -is [string] -and ($Facts.Direction -ceq 'a' -or $Facts.Direction -ceq 'b')) 'DIRECTION'
+    Assert-Role62 ($null -ne $Facts -and $Facts.ContainsKey('Direction')) 'DIRECTION'
+    Assert-Role62 ($Facts['Direction'] -is [string] -and ($Facts['Direction'] -ceq 'a' -or $Facts['Direction'] -ceq 'b')) 'DIRECTION'
     $required=@('Isolated','Blocked','Standby','Replayed','Timeline')
-    if($Facts.Direction -ceq 'a'){$required+=@('Drained','FinalWal','Reference')}
+    if($Facts['Direction'] -ceq 'a'){$required+=@('Drained','FinalWal','Reference')}
     foreach($key in $required){
         Assert-Role62 ($Facts[$key] -is [bool] -and $Facts[$key]) $key
     }
