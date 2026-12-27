@@ -3,6 +3,13 @@ name: bcdr-registrasi-impor
 services:
   postgres-a:
     image: postgres:18
+    entrypoint:
+      - /bin/bash
+      - -ec
+      - |
+        test ! -e /var/lib/postgresql/.bcdr-volume
+        exec docker-entrypoint.sh "$$@"
+      - --
     command:
       - postgres
       - -c
@@ -56,6 +63,7 @@ services:
       - /bin/sh
       - -ec
       - |
+        test ! -e /var/lib/postgresql/.bcdr-volume
         if [ ! -s "$${PGDATA}/PG_VERSION" ] || [ ! -s "$${PGDATA}/global/pg_control" ]; then
           echo "PostgreSQL B data is not ready. Initialization stopped." >&2
           exit 1
