@@ -177,7 +177,7 @@ import sys
 from app import app, connect
 ip, uid = sys.argv[1:]
 with connect() as db:
-    r=db.execute("select inet_server_addr()::text as ip, pg_is_in_recovery() as recovery, current_setting('transaction_read_only') as ro").fetchone()
+    r=db.execute("select host(inet_server_addr()) as ip, pg_is_in_recovery() as recovery, current_setting('transaction_read_only') as ro").fetchone()
     if r != dict(ip=ip,recovery=False,ro='off'):
         sys.exit(2)
 if uid != 'read':
