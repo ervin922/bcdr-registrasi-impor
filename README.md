@@ -42,7 +42,7 @@ Penggunaan satu perangkat fisik membatasi kemampuan simulasi dalam merepresentas
 
 ## 4. Rancangan Arsitektur Infrastruktur
 
-Arsitektur direncanakan menggunakan empat kontainer utama.
+Arsitektur menggunakan empat kontainer utama.
 
 | Komponen | Fungsi |
 |---|---|
@@ -57,9 +57,9 @@ Arsitektur direncanakan menggunakan empat kontainer utama.
 2. Flask mengirimkan permintaan koneksi melalui HAProxy.
 3. HAProxy mengarahkan koneksi menuju PostgreSQL primary aktif.
 4. Perubahan basis data direplikasi menuju standby.
-5. Aplikasi mencatat konfirmasi transaksi setelah commit berhasil di luar basis data.
+5. Setelah commit berhasil, aplikasi menyimpan konfirmasi transaksi dalam log di luar basis data.
 
-PostgreSQL A dan PostgreSQL B direncanakan menggunakan volume penyimpanan terpisah.
+PostgreSQL A dan PostgreSQL B menggunakan volume penyimpanan terpisah.
 
 Mekanisme pemulihan mencakup backup, restore, isolasi primary lama, promosi standby, pengalihan koneksi, sinkronisasi ulang, dan failback.
 
@@ -92,9 +92,9 @@ Mekanisme pemulihan mencakup backup, restore, isolasi primary lama, promosi stan
 
 Direktori yang belum berisi implementasi menggunakan berkas `.gitkeep`.
 
-Berkas `compose.yaml` dan `.env.example` akan ditambahkan pada tahap implementasi sesuai kebutuhan konfigurasi.
+Berkas `compose.yaml` mendefinisikan layanan dasar.
 
-## 7. Pembagian Tanggung Jawab
+## 7. Rencana Pembagian Tanggung Jawab
 
 | Anggota | Tanggung jawab utama |
 |---|---|
@@ -102,17 +102,17 @@ Berkas `compose.yaml` dan `.env.example` akan ditambahkan pada tahap implementas
 | Ervin Lianggara | Proses bisnis, pengelolaan repositori, Flask, log konfirmasi transaksi, backup, restore, dan TC-01 |
 | Bersama | TC-03, pemeriksaan silang teknis, evaluasi, dokumentasi, dan persiapan demonstrasi |
 
-Implementasi dan demonstrasi dijalankan pada laptop Ananta.
+Ananta tercatat sebagai operator lokal. Lihat [kontribusi aktual dan bukti pengujian](docs/verifikasi-bcp-pengujian.md).
 
 Setiap anggota bertanggung jawab atas kontribusi teknis melalui akun GitHub masing-masing dan pemahaman terhadap keseluruhan sistem.
 
-## 8. Rencana Pengujian
+## 8. Hasil Pengujian
 
 | ID | Skenario | Target pemulihan | Status |
 |---|---|---|---|
-| TC-01 | Pemulihan menggunakan backup dan restore, termasuk simulasi dampak ransomware | RTO maksimal 10 menit dan RPO maksimal 20 menit | Belum diuji |
-| TC-02 | Gangguan primary, promosi standby, dan pengalihan koneksi | RTO maksimal 120 detik dan RPO maksimal 5 detik | Belum diuji |
-| TC-03 | Sinkronisasi ulang dan failback terkontrol | Pengukuran jeda dan waktu total, nol kehilangan tambahan serta nol duplikasi | Belum diuji |
+| TC-01 | Pemulihan menggunakan backup dan restore, termasuk simulasi dampak ransomware | RTO maksimal 10 menit dan RPO maksimal 20 menit | RTO tabel 2,026 detik, usia snapshot 11,624 detik, 2/2 cocok |
+| TC-02 | Gangguan primary, promosi standby, dan pengalihan koneksi | RTO maksimal 120 detik dan RPO maksimal 5 detik | Percobaan awal STOP. Uji ulang mencatat RTO 46,816 detik dan RPO teramati 0 detik |
+| TC-03 | Sinkronisasi ulang dan failback terkontrol | Pengukuran jeda dan waktu total, nol kehilangan tambahan serta nol duplikasi | 17/17 cocok, total 85,377 detik, jeda 40,422 detik. Tinjau metrik Flask |
 
 ### Parameter evaluasi
 
@@ -123,7 +123,7 @@ Setiap anggota bertanggung jawab atas kontribusi teknis melalui akun GitHub masi
 - Konsistensi dan duplikasi transaksi.
 - Ketersediaan layanan setelah pemulihan.
 
-Seluruh nilai target merupakan sasaran pengujian. Pencapaian aktual akan ditentukan berdasarkan bukti pelaksanaan.
+Lihat [hasil, bukti dan batas pengukuran](docs/verifikasi-bcp-pengujian.md).
 
 ## 9. Pengelolaan Konfigurasi dan Keamanan
 
@@ -157,12 +157,12 @@ Backup basis data dikelola secara terpisah dari repositori kode.
 | Konfigurasi identitas Git lokal Ananta | Selesai |
 | Pengujian aturan `.gitignore` | 28 dari 28 skenario lulus |
 | Pembuatan struktur direktori | Selesai |
-| Verifikasi kontribusi kedua anggota | Belum selesai |
-| Implementasi layanan multikontainer | Belum dilakukan |
-| Implementasi backup dan replikasi | Belum dilakukan |
-| Pengujian TC-01, TC-02, dan TC-03 | Belum dilakukan |
-| Evaluasi hasil pemulihan | Belum dilakukan |
+| Verifikasi kontribusi kedua anggota | PR terverifikasi, penguasaan materi dinilai saat presentasi |
+| Implementasi layanan multikontainer | Selesai |
+| Implementasi backup dan replikasi | Selesai |
+| Pengujian TC-01, TC-02, dan TC-03 | Selesai dengan catatan pemantauan |
+| Evaluasi menyeluruh | Dijadwalkan pada Tahap 8 |
 
-Dokumentasi ini akan diperbarui berdasarkan perkembangan implementasi dan hasil pengujian aktual.
+Status mencerminkan dokumentasi per 28 Desember 2026.
 
 Petunjuk instalasi, prosedur menjalankan layanan, prosedur pemulihan, dan hasil evaluasi akan ditambahkan setelah diverifikasi.
